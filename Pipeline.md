@@ -42,14 +42,67 @@ which requires dependency information and therefore is done at the previous stag
 
 After all of the optimizations applied, TeaVM makes both phi elimination and register allocation.
 Before doing register allocation, we insert copies of all phi arguments.
-Then we build interference graph and compute phi congruence classes as decribed in
+For example the following code
+
+```
+$0:
+    x = ?
+    y = ?
+    if X then goto $1 else goto $2
+$1:
+    goto 3
+$2:
+    goto 3
+$3:
+    z = phi(x:$1, y:$2)
+    q = x
+```
+
+becomes
+
+```
+$0:
+    x = ?
+    y = ?
+    if X then goto $1 else goto $2
+$1:
+    x' = x
+    goto 3
+$2:
+    y' = y
+    goto 3
+$3:
+    z = phi(x':$1, y':$2)
+    q = x
+```
+
+Then we build interference graph and then compute phi congruence classes as decribed in
 [Translating Out of Static Single Assignment Form](http://www.tjhsst.edu/~rlatimer/papers/sreedharTranslatingOutOfStaticSingleAssignmentForm.pdf)
 by Vugranam C. Sreedhar et al.
-Now we can do graph coloring with one little exception:
+In the example above we have the following congruence classes:
+X = {x}, Y = {y}, Z = {z, x', y'}, Q = {q}.
+
+Now we can do greedy graph coloring with one little exception:
 nodes belonging to one phi congruence class must be of the same color.
 Before coloring we can eliminate copies that we made at the first step.
-We can remove a node if there are no adjacent nodes in the same phi congruence class.
+Removing a copy we must merge its node with the original node.
+A resulting node inherits all edges of both merged nodes.
+Also congruence classes of both nodes must be merged.
+After such removal and class joining we should not have two adjacent nodes
+in the same congruence class.
+So removal is possible if it does not violate this condition.
 
+Let apply reduntant copy elimination to our example above.
+We have the following graph:
+
+In this graph nodes of the same color belong to the same phi congruence class.
+If we remove *x'* variable, we join *X* (red) and *Z* (yellow) congruence classes.
+Nodes *x* and *y* are both in this new class and they are adjacent.
+Therefore, we can't eliminate *x'* copy.
+
+In contrast, let us remove *y'* variable.
+We merge *Z* (yellow) and *Y* (blue) congruence classes.
+*y* and *x* nodes become adjacent, but they belong different classes, so removal is ok.
 
 # Decompiler
 
@@ -117,3 +170,6 @@ The two main optimizations are these:
 2.  For each usage of variable we can replace it by its declaration right-hand side,
     if this variable is used and declared once and
     the variable's usage follows immediately after its declaration.
+
+After AST optimizations TeaVM renames all variables to corresponding registers that are computed
+during the previous phase.
