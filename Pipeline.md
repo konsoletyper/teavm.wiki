@@ -20,15 +20,26 @@ It is a little tricky thing to deal with virtual methods,
 as for each call site you have to know which implementations are available.
 So TeaVM uses idea, described in the
 [paper by Vijay Sundaresan et al](http://www.cs.ucla.edu/~palsberg/tba/papers/sundaresan-et-al-oopsla00.pdf).
+
 For each achievable method we build a data flow graph.
+When we meet an INVOKESTATIC or an INVOKEDYNAMIC, we mark callee as achievable
+and build its data flow graph the same way.
+After callee DFG is built, we connect caller and callee graphs the following way:
+for each parameter of the callee we add an edge,
+starting at the caller's variable which is passed to the callee's parameter.
+The edge must point at the callee's parameter itself.
+If the callee returns value, we also add an edge starting at the callee's
+return value and pointing to the caller's variable that receives the returning value.
+
 For every NEW, LDC, ANEWARRAY we put class name to the instruction value receiver
 (i.e. variable which gets result of instruction execution).
 Then we propagate all the class names along DFG's edges.
 When we meet INVOKEVIRTUAL or INVOKEINTERFACE instructions,
 we search for the corresponding method implementation and build its DFG.
 We connect DFGs of methods according to variables passed by caller.
+
 So we end up with a global data flow graph where each node represents a variable in some
-method and for each variable we know a set of classes which achieve this variable.
+method. And for each variable we know a set of classes which achieve this variable.
 Of course, we always deal with false positive.
 
 
@@ -84,6 +95,7 @@ X = {x}, Y = {y}, Z = {z, x', y'}, Q = {q}.
 
 Now we can do greedy graph coloring with one little exception:
 nodes belonging to one phi congruence class must be of the same color.
+
 Before coloring we can eliminate copies that we made at the first step.
 Removing a copy we must merge its node with the original node.
 A resulting node inherits all edges of both merged nodes.
@@ -95,6 +107,8 @@ So removal is possible if it does not violate this condition.
 Let apply reduntant copy elimination to our example above.
 We have the following graph:
 
+https://dl.dropboxusercontent.com/u/29478938/interference-graph.png
+
 In this graph nodes of the same color belong to the same phi congruence class.
 If we remove *x'* variable, we join *X* (red) and *Z* (yellow) congruence classes.
 Nodes *x* and *y* are both in this new class and they are adjacent.
@@ -102,7 +116,8 @@ Therefore, we can't eliminate *x'* copy.
 
 In contrast, let us remove *y'* variable.
 We merge *Z* (yellow) and *Y* (blue) congruence classes.
-*y* and *x* nodes become adjacent, but they belong different classes, so removal is ok.
+*y* and *x* nodes become adjacent, but they belong to different classes, so removal is possible.
+
 
 # Decompiler
 
