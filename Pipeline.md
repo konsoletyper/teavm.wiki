@@ -66,6 +66,7 @@ $2:
     goto 3
 $3:
     z = phi(x:$1, y:$2)
+    print z
     q = x
 ```
 
@@ -84,6 +85,7 @@ $2:
     goto 3
 $3:
     z = phi(x':$1, y':$2)
+    print z
     q = x
 ```
 
@@ -107,7 +109,7 @@ So removal is possible if it does not violate this condition.
 Let apply reduntant copy elimination to our example above.
 We have the following graph:
 
-https://dl.dropboxusercontent.com/u/29478938/interference-graph.png
+![Interference graph](https://dl.dropboxusercontent.com/u/29478938/interference-graph.png)
 
 In this graph nodes of the same color belong to the same phi congruence class.
 If we remove *x'* variable, we join *X* (red) and *Z* (yellow) congruence classes.
@@ -117,6 +119,31 @@ Therefore, we can't eliminate *x'* copy.
 In contrast, let us remove *y'* variable.
 We merge *Z* (yellow) and *Y* (blue) congruence classes.
 *y* and *x* nodes become adjacent, but they belong to different classes, so removal is possible.
+
+Now we apply coloring and get the following graph.
+
+![Colored graph](https://dl.dropboxusercontent.com/u/29478938/colored-graph.png)
+
+Nodes *x'*, *y* and *z* have the same color as they are in the same phi congruence class.
+Finally, we may rewrite our example the following way:
+
+```
+$0:
+    red = ?
+    yellow = ?
+    if X then goto $1 else goto $2
+$1:
+    yellow = red
+    goto 3
+$2:
+    goto 3
+$3:
+    print yellow
+    red = red      // can be ommited
+```
+
+But for now we don't rename variables, as we need our initial SSA information
+for the following phase.
 
 
 # Decompiler
@@ -156,35 +183,82 @@ After building the AST this way we apply some optimizations over the AST,
 in order to make the resulting code more natural and neat.
 The two main optimizations are these:
 
-1.  When we have the following labelled block:
+**The first optimization**. When we have the following labelled block:
 
-    ```java
-    label: {
-        A
-        if (X) {
-            B
-            break label;
-        }
-        C
+```java
+label: {
+    A
+    if (X) {
+        B
+        break label;
     }
-    ```
-    we can eliminate the `break` statement the following way:
+    C
+}
+```
 
-    ```java
-    label: {
-       A
-       if (X) {
-           B
-       } else {
-           C
-       }
-    }
-    ```
-    of course, if all break statements have been eliminated eliminated,
-    we can eliminate the whole block.
-2.  For each usage of variable we can replace it by its declaration right-hand side,
-    if this variable is used and declared once and
-    the variable's usage follows immediately after its declaration.
+we can eliminate the `break` statement the following way:
 
+```java
+label: {
+   A
+   if (X) {
+      B
+   } else {
+      C
+   }
+}
+```
+
+of course, if all break statements have been eliminated eliminated,
+we can eliminate the whole block.
+For example, if there are no references to `label1` in *A*, *B* and *C*,
+we could rewrite our example the following way:
+
+```java
+A
+if (X) {
+   B
+} else {
+   C
+}
+```
+
+**The second optimization**.
+For each usage of variable we can replace it by its declaration right-hand side,
+if this variable is used and declared once and
+the variable's usage follows immediately after its declaration.
+
+Consider the following code:
+
+```java
+a = foo()
+b = bar()
+c = a - b
+```
+
+We apply subtraction in left-to-right order.
+Thus, we should eliminate temporal declaration in backwards order, i.e. from right to left.
+Let us apply optimization:
+
+```java
+a = foo()
+c = a - bar();
+```
+
+and after the second application we have the following:
+
+```java
+c = foo() - bar();
+```
+
+Notice, that we must always apply this optimization in the backwards computation order,
+as otherwise we may alter the method call order.
+And if these methods both have side effects, we loose the original meaning.
+Moreover, we can change the computation order in general,
+that leads to altering of liveness information.
+But as our register allocation and phi elimination relies in the original
+liveness information, we change our code meaning.
+    
 After AST optimizations TeaVM renames all variables to corresponding registers that are computed
 during the previous phase.
+If only we renamed variables at the previous phase, we loose information abount the number of usages.
