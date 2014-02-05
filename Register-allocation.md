@@ -60,15 +60,18 @@ nodes belonging to one phi congruence class must be of the same color.
 
 Before coloring we can eliminate copies that we made at the first step.
 Removing a copy we must merge its node with the original node.
-A resulting node inherits all edges of both merged nodes.
-Also congruence classes of both nodes must be merged.
-After such removal and class joining we should not have two adjacent nodes
+When we merge two nodes of interference graph, the following two things happen:
+
+* A new node appears instead of two original ones; it inherits all the edges of original nodes.
+* Phi congruence classes of both original variable and its copy are joined.
+
+After such removal and class joining we must not have two adjacent nodes
 in the same congruence class.
 So removal is possible if it does not violate this condition.
 
-Let remove variable from our graph.
-If we remove *x'* variable, we join *red and *yellow* congruence classes.
-Nodes *x* and *y* are both in this new class and they are adjacent.
+Let remove redundant copies from our graph.
+If we remove *x'* variable, we join *red* and *yellow* congruence classes.
+Nodes *x* and *y'* are both in this new "orange" class and they are adjacent.
 Therefore, we can't eliminate *x'* copy.
 
 In contrast, let us remove *y'* variable.
