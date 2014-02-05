@@ -13,23 +13,24 @@ The following code:
 
 ```
 $0:
-    x = ?
-    y = ?
+    input x
+    input y
     if C then goto $1 else goto $2
 $1:
     goto $2
 $2:
     z = phi(x:$1, y:$0)
     print z
-    print x
+    q = x + 1
+    print q
 ```
 
 becomes
 
 ```
 $0:
-    x = ?
-    y = ?
+    input x
+    input y
     if C then goto $1 else goto $0'
 $1:
     x' = x
@@ -40,7 +41,8 @@ $0':
 $2:
     z = phi(x':$1, y':$0')
     print z
-    print x
+    q = x + 1
+    print q
 ```
 
 Notice, that sometimes we need to create additional basic blocks.
@@ -53,7 +55,7 @@ by Vugranam C. Sreedhar et al.
 In the example above we have the following interference graph,
 where each color means separate phi congruence class:
 
-![Interference graph](https://dl.dropboxusercontent.com/u/29478938/interference-graph.png)
+![Interference graph](https://dl.dropboxusercontent.com/u/29478938/teavm/interference-graph.png)
 
 Now we can do greedy graph coloring with one little exception:
 nodes belonging to one phi congruence class must be of the same color.
@@ -80,7 +82,7 @@ We merge *yellow* and *blue* congruence classes.
 
 Now we apply coloring and get the following graph.
 
-![Colored graph](https://dl.dropboxusercontent.com/u/29478938/colored-graph.png)
+![Colored graph](https://dl.dropboxusercontent.com/u/29478938/teavm/colored-graph.png)
 
 Nodes *x'*, *y* and *z* have the same color as they are in the same phi congruence class.
 Finally, we can rename variables to their colors and just omit all phi functions.
@@ -88,8 +90,8 @@ We rewrite our example the following way:
 
 ```
 $0:
-    red = ?
-    yellow = ?
+    input red
+    input yellow
     if C then goto $1 else goto $0'
 $1:
     yellow = red
@@ -98,6 +100,7 @@ $0':
     goto $2
 $2:
     print yellow
+    red = red + 1
     print red
 ```
 
