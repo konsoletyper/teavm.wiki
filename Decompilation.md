@@ -18,11 +18,41 @@ So we end up with the following algorithm:
 2. Perform a depth-first search over the CFG.
    When we are on some node, we should first visit its successors that exit the most outer loop,
    then we can visit the remaining ones (i.e. successors which stay on the same loop).
+   Now the list has a topoligically sorted CFG, where no jumps into loops exist.
 3. Add all the loops into the set of blocks.
 4. For each jump instruction (i.e. GOTO, IFEQ, IFNE, etc) which does not follow
-  toward a loop back edge add a block beginning at the instruction itself
-  and ending at the jump target label.
+   a loop back edge add a block beginning at the instruction itself
+   and ending at the jump target label.
 5. If two blocks overlap, move the later block's beginning before the beginnig of the earlier block.
+
+Consider the following example
+```
+arrayCopy(arr, len):
+  $0:
+    copy = new array(len);
+    copyLen = len;
+    origLen = length(arr);
+    if copyLen > origLen then goto $1 else goto $2
+  $1:
+    copyLen = origLen
+    goto $2
+  $2:
+    i = 0;
+    goto $3
+  $3:
+    if i < copyLen then goto $4 else goto $5
+  $4:
+    elt = arr[i];
+    copy[i] = elt;
+    i = i + 1
+    goto $3
+  $5:
+    return copy;
+```
+
+with the following CFG:
+
+![CFG](https://dl.dropboxusercontent.com/u/29478938/teavm/cfg.png)
 
 Now we are ready to produce the abstract syntax tree.
 Notice, that we should follow the nesting block hierarchy we just have built.
