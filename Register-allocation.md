@@ -30,7 +30,7 @@ becomes
 $0:
     x = ?
     y = ?
-    if X then goto $1 else goto $0'
+    if C then goto $1 else goto $0'
 $1:
     x' = x
     goto $2
@@ -90,7 +90,7 @@ We rewrite our example the following way:
 $0:
     red = ?
     yellow = ?
-    if X then goto $1 else goto $0'
+    if C then goto $1 else goto $0'
 $1:
     yellow = red
     goto $2
