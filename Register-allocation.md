@@ -1,6 +1,6 @@
-After TeaVM have all of the optimizations performed, it should convert program out of SSA form,
+After TeaVM have all of optimizations performed, it should convert program out of SSA form,
 because it is hard to express phi functions in JavaScript code.
-We both eliminate phis and do register allocation in one pass.
+We both eliminate phi's and do register allocation in one pass.
 JavaScript doesn't have real "registers", as a phisycal CPU does.
 But as in SSA it can be a lot of variables, we should try to reduce the number of the variables.
 A significant part of register allocation algorithm is used for this purpose.
@@ -49,16 +49,25 @@ Notice, that sometimes we need to create additional basic blocks.
 This happens when we deal with conditional jumps, which follow to a phi function.
 In that case we should copy variables separately along each execution path.
 
-Then we build interference graph and then compute phi congruence classes as decribed in
+We obtain [liveness information](https://en.wikipedia.org/wiki/Liveness_analysis).
+There are many well-known algorithms for performing liveness analysis.
+According to the liveness information we then build an interference graph.
+Interference graph is graph where nodes stand for variables and
+there is an edge between A and B nodes iff A and B live-out at the same instruction.
+It is pretty easy task: as we have liveness information in all instructions
+we can just iterate through all instructions and add edge between each
+pair of variables in live-in set.
+After all we compute phi congruence classes as decribed in
 [Translating Out of Static Single Assignment Form](http://www.tjhsst.edu/~rlatimer/papers/sreedharTranslatingOutOfStaticSingleAssignmentForm.pdf)
 by Vugranam C. Sreedhar et al.
+Variables are in the same phi congruence class if they appear in the same phi instruction.
 In the example above we have the following interference graph,
 where each color means separate phi congruence class:
 
 ![Interference graph](https://dl.dropboxusercontent.com/u/29478938/teavm/interference-graph.png)
 
-Now we can do greedy graph coloring with one little exception:
-nodes belonging to one phi congruence class must be of the same color.
+Now we can do a [greedy graph coloring](http://en.wikipedia.org/wiki/Graph_coloring)
+with one little exception: nodes belonging to one phi congruence class must be of the same color.
 
 Before coloring we can eliminate copies that we made at the first step.
 Removing a copy we must merge its node with the original node.
