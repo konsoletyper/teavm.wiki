@@ -45,13 +45,15 @@ $2:
 
 Notice, that sometimes we need to create additional basic blocks.
 This happens when we deal with conditional jumps, which follow to a phi function.
-In this case we should copy variables separately along each execution path.
+In that case we should copy variables separately along each execution path.
 
 Then we build interference graph and then compute phi congruence classes as decribed in
 [Translating Out of Static Single Assignment Form](http://www.tjhsst.edu/~rlatimer/papers/sreedharTranslatingOutOfStaticSingleAssignmentForm.pdf)
 by Vugranam C. Sreedhar et al.
-In the example above we have the following congruence classes:
-*X = {x}, Y = {y}, Z = {z, x', y'}, Q = {q}*.
+In the example above we have the following interference graph,
+where each color means separate phi congruence class:
+
+![Interference graph](https://dl.dropboxusercontent.com/u/29478938/interference-graph.png)
 
 Now we can do greedy graph coloring with one little exception:
 nodes belonging to one phi congruence class must be of the same color.
@@ -64,18 +66,13 @@ After such removal and class joining we should not have two adjacent nodes
 in the same congruence class.
 So removal is possible if it does not violate this condition.
 
-Let apply reduntant copy elimination to our example above.
-We have the following graph:
-
-![Interference graph](https://dl.dropboxusercontent.com/u/29478938/interference-graph.png)
-
-In this graph nodes of the same color belong to the same phi congruence class.
-If we remove *x'* variable, we join *X* (red) and *Z* (yellow) congruence classes.
+Let remove variable from our graph.
+If we remove *x'* variable, we join *red and *yellow* congruence classes.
 Nodes *x* and *y* are both in this new class and they are adjacent.
 Therefore, we can't eliminate *x'* copy.
 
 In contrast, let us remove *y'* variable.
-We merge *Z* (yellow) and *Y* (blue) congruence classes.
+We merge *yellow* and *blue* congruence classes.
 *y* and *x* nodes become adjacent, but they belong to different classes, so removal is possible.
 
 Now we apply coloring and get the following graph.
@@ -83,7 +80,8 @@ Now we apply coloring and get the following graph.
 ![Colored graph](https://dl.dropboxusercontent.com/u/29478938/colored-graph.png)
 
 Nodes *x'*, *y* and *z* have the same color as they are in the same phi congruence class.
-Finally, we may rewrite our example the following way:
+Finally, we can rename variables to their colors and just omit all phi functions.
+We rewrite our example the following way:
 
 ```
 $0:
@@ -100,5 +98,4 @@ $2:
     print red
 ```
 
-But for now we don't rename variables, as we need our initial SSA information
-for the following phase.
+But for now we don't rename variables, as we need our initial SSA information for decompilation phase.
