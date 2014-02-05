@@ -112,9 +112,10 @@ function arrayCopy(arr, len) {
 
 After building the AST this way we apply some optimizations over the AST,
 in order to make the resulting code more natural and neat.
-The two main optimizations are these:
+These optimizations have a practical reason too:
+they help to reduce the size of the generated JavaScript code in order to speed-up page loading.
 
-**The first optimization**. When we have the following labelled block:
+**Eliminating unnecessary breaks**. When we have the following labelled block:
 
 ```java
 label: {
@@ -154,7 +155,58 @@ if (X) {
 }
 ```
 
-**The second optimization**.
+**Eliminating empty `if` clauses**. Consider
+
+```java
+if (X) {
+    A
+} else {
+}
+```
+
+The `else` clause can be ommited:
+
+```java
+if (X) {
+    A
+}
+```
+
+And the second case is
+
+```java
+if (X) {
+} else {
+    A
+}
+```
+
+can be transformed to
+
+```java
+if (!X) {
+    A
+}
+```
+
+**Nested `if` joining**. The following code:
+
+```java
+if (X) {
+    if (Y) {
+        A
+    }
+}
+```
+
+can be rewritten as
+
+```java
+if (X && Y) {
+    A
+}
+```
+**Temporary variable elimination***.
 For each usage of variable we can replace it by its declaration right-hand side,
 if this variable is used and declared once and
 the variable's usage follows immediately after its declaration.
