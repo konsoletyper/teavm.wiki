@@ -20,44 +20,94 @@ So we end up with the following algorithm:
    then we can visit the remaining ones (i.e. successors which stay on the same loop).
    Now the list has a topoligically sorted CFG, where no jumps into loops exist.
 3. Add all the loops into the set of blocks.
-4. For each jump instruction (i.e. GOTO, IFEQ, IFNE, etc) which does not follow
-   a loop back edge add a block beginning at the instruction itself
-   and ending at the jump target label.
+4. For each jump instruction which does not follow a loop back edge add a block
+   beginning at the instruction itself and ending at the node before the jump target label.
 5. If two blocks overlap, move the later block's beginning before the beginnig of the earlier block.
+6. Place blocks and `while (true)` loops, remove labels and remove all `goto`'s that jump
+   either the immideately following node or the previous node.
+7. Replace remaining `goto`'s with `break`'s from the corresponding blocks.
 
-Consider the following example
-```
-arrayCopy(arr, len):
+Consider the following example:
+
+```javascript
+function arrayCopy(arr, len) {
   $0:
-    copy = new array(len);
+    copy = new Array(len);
     copyLen = len;
     origLen = length(arr);
-    if copyLen > origLen then goto $1 else goto $2
+    if (copyLen > origLen) { goto $1; } else { goto $2; }
   $1:
-    copyLen = origLen
-    goto $2
+    copyLen = origLen;
+    goto $2;
   $2:
     i = 0;
-    goto $3
+    goto $3;
   $3:
-    if i < copyLen then goto $4 else goto $5
+    if (i < copyLen) { goto $4; } else { goto $5; }
   $4:
     elt = arr[i];
     copy[i] = elt;
-    i = i + 1
-    goto $3
+    tmp = 1;
+    i = i + tmp;
+    goto $3;
   $5:
     return copy;
+}
 ```
 
-with the following CFG:
+This is a pseudocode, which is very close to the real JavaScript, except for `goto`'s.
+The pseudocode is obtained by direct translation of each **model** instruction
+into the corresponding JavaScript code.
+Here is our CFG:
 
 ![CFG](https://dl.dropboxusercontent.com/u/29478938/teavm/cfg.png)
 
-Now we are ready to produce the abstract syntax tree.
-Notice, that we should follow the nesting block hierarchy we just have built.
-Each jump instruction, unless it is the instruction which follows a back edge,
-is represented as `break label` or `if (condition) break label;`.
+Out algorithm gives the following order: $0, $1, $2, $3, $4, $5.
+That is, in our example we have already properly ordered graph.
+The $5 node could follow after $3 if we didn't include additional requirement
+of visiting loop exits first.
+In that case we couldn't place block properly, as there would be a possible
+jump to $5 outside of the loop (but there is no in our example).
+
+After we have ordered graph nodes, we can place blocks.
+The first block is { $3 $4 } as there is a loop with header is $3 and its last node is $4.
+Then we repeat block { $3 $4 } as there is jump from $3 to $5.
+But sinse there is already block { $3 $4 } we don't add it again.
+The last jump left is from $0 to $2, thus we add { $0 $1 } block.
+Finally, we have the following structure: { $0 $1 } $2 { $3 $4 } $5 
+
+Apply the 6th and 7th steps of our algorithm and get the following valid JavaScript code:
+
+```javascript
+function arrayCopy(arr, len) {
+  label2: {
+// $0
+    copy = new Array(len);
+    copyLen = len;
+    origLen = length(arr);
+    if (copyLen > origLen) { /* $1 */ } else { break label2; /* $2 */ }
+// $1
+    copyLen = origLen;
+  }
+// $2:
+  i = 0;
+  goto $3;
+  label5: while (true) {
+// $3:
+    if (i < copyLen) { /* $4 */ } else { break label5; /* $5 */ }
+// $4:
+    elt = arr[i];
+    copy[i] = elt;
+    tmp = 1;
+    i = i + tmp;
+    /* goto $3 */
+  }
+// $5:
+  return copy;
+```
+
+
+## Optimizations
 
 After building the AST this way we apply some optimizations over the AST,
 in order to make the resulting code more natural and neat.
