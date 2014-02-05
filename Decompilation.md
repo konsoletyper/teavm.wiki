@@ -356,7 +356,38 @@ Let's apply our optimizations to the example we introduced at the start of the s
         copyLen = origLen;
     }
     ```
-   
+
+4. Apply **temporary variable elimination** to the code
+
+   ```javascript
+   elt = arr[i];
+   copy[i] = elt;
+   ```
+
+   and get
+
+   ```
+   copy[i] = arr[i];
+   ```
+
+and so forth. After all we end up with the following nice code:
+
+```
+function arrayCopy(arr, len) {
+    copy = new Array(len);
+    copyLen = len;
+    origLen = length(arr);
+    if (copyLen > origLen)
+        copyLen = origLen;
+    }
+    i = 0;
+    while (i < copyLen) {
+        copy[i] = arr[i];
+        i = i + 1;
+    }
+    return copy;
+}
+```
 
 # Applying registers
     
