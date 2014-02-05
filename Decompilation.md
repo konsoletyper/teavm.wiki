@@ -85,22 +85,23 @@ function arrayCopy(arr, len) {
     copy = new Array(len);
     copyLen = len;
     origLen = length(arr);
-    if (copyLen > origLen) { /* $1 */ } else { break label2; /* $2 */ }
+    if (copyLen > origLen) { /* goto $1; */ } else { break label2; /* goto $2; */ }
 // $1
     copyLen = origLen;
+    /* goto $2; */
   }
 // $2:
   i = 0;
   goto $3;
   label5: while (true) {
 // $3:
-    if (i < copyLen) { /* $4 */ } else { break label5; /* $5 */ }
+    if (i < copyLen) { /* goto $4; */ } else { break label5; /* goto $5; */ }
 // $4:
     elt = arr[i];
     copy[i] = elt;
     tmp = 1;
     i = i + tmp;
-    /* goto $3 */
+    /* goto $3; */
   }
 // $5:
   return copy;
