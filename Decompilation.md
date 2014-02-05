@@ -215,6 +215,56 @@ if (X && Y) {
 ```
 
 
+## `elseif` composition
+
+The code
+
+```java
+if (X) {
+    if (Y) {
+        A
+    } else {
+        B
+    }
+} else {
+    C
+}
+```
+
+transformed to
+
+```
+if (!X) {
+    C
+} else if (Y) {
+    A
+} else {
+    C
+}
+```
+
+
+## `while` condition merging
+
+The following construction:
+
+```java
+while (X) {
+    if (Y) {
+        break;
+    }
+    A
+}
+```
+
+is transformed to
+
+```
+while (X && !Y) {
+    A
+}
+```
+
 ## Temporary variable elimination
 
 For each usage of variable we can replace it by its declaration right-hand side,
@@ -251,6 +301,64 @@ Moreover, we can change the computation order in general,
 that leads to altering of liveness information.
 But as our register allocation and phi elimination relies in the original
 liveness information, we change our code meaning.
+
+
+## Applying optimizations example
+
+Let's apply our optimizations to the example we introduced at the start of the section.
+
+1.  Apply **empty `if` clause elimination** to:
+
+    ```javascript
+    if (copyLen > origLen) { } else { break label2; }
+    ```
+
+    and get
+
+    ```javascript
+    if (copyLen <= origLen) { break label2; }
+    ```
+
+2.  **Eliminate unnecessary `break`** in
+
+    ```javascript
+    label2: {
+        copy = new Array(len);
+        copyLen = len;
+        origLen = length(arr);
+        if (copyLen <= origLen) { break label2; }
+        copyLen = origLen;
+    }
+    ```
+
+    and get
+
+    ```javascript
+    label2: {
+        copy = new Array(len);
+        copyLen = len;
+        origLen = length(arr);
+        if (copyLen <= origLen) {
+        } else {
+            copyLen = origLen;
+        }
+    }
+    ```
+
+3. Eliminate unneccessary block and again apply **empty `if` clause elimination** to the previous code
+   and get
+
+    ```javascript
+    copy = new Array(len);
+    copyLen = len;
+    origLen = length(arr);
+    if (copyLen > origLen) {
+        copyLen = origLen;
+    }
+    ```
+   
+
+# Applying registers
     
 After AST optimizations TeaVM renames all variables to corresponding registers that are computed
 during the previous phase.
