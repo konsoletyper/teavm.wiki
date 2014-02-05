@@ -366,13 +366,13 @@ Let's apply our optimizations to the example we introduced at the start of the s
 
    and get
 
-   ```
+   ```javascript
    copy[i] = arr[i];
    ```
 
 and so forth. After all we end up with the following nice code:
 
-```
+```javascript
 function arrayCopy(arr, len) {
     copy = new Array(len);
     copyLen = len;
