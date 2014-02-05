@@ -108,14 +108,16 @@ function arrayCopy(arr, len) {
 ```
 
 
-## Optimizations
+# Optimizations
 
 After building the AST this way we apply some optimizations over the AST,
 in order to make the resulting code more natural and neat.
 These optimizations have a practical reason too:
 they help to reduce the size of the generated JavaScript code in order to speed-up page loading.
 
-**Eliminating unnecessary breaks**. When we have the following labelled block:
+## Eliminating unnecessary breaks
+
+When we have the following labelled block:
 
 ```java
 label: {
@@ -155,7 +157,9 @@ if (X) {
 }
 ```
 
-**Eliminating empty `if` clauses**. Consider
+## Eliminating empty `if` clauses
+
+Consider
 
 ```java
 if (X) {
@@ -189,7 +193,10 @@ if (!X) {
 }
 ```
 
-**Nested `if` joining**. The following code:
+
+## Nested `if` joining
+
+The following code:
 
 ```java
 if (X) {
@@ -206,7 +213,10 @@ if (X && Y) {
     A
 }
 ```
-**Temporary variable elimination***.
+
+
+## Temporary variable elimination
+
 For each usage of variable we can replace it by its declaration right-hand side,
 if this variable is used and declared once and
 the variable's usage follows immediately after its declaration.
