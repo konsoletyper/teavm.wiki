@@ -51,99 +51,17 @@ loop invariant motion and others.
 One of the most important optimization is de-virtualization,
 which requires dependency information and therefore is done at the previous stage.
 
-After all of the optimizations applied, TeaVM makes both phi elimination and register allocation.
-Before doing register allocation, we insert copies of all phi arguments.
-For example the following code
 
-```
-$0:
-    x = ?
-    y = ?
-    if X then goto $1 else goto $2
-$1:
-    goto 3
-$2:
-    goto 3
-$3:
-    z = phi(x:$1, y:$2)
-    print z
-    q = x
-```
+# Register allocator
 
-becomes
+*Main article: [Register allocation](https://github.com/konsoletyper/teavm/wiki/Register-allocation)*
 
-```
-$0:
-    x = ?
-    y = ?
-    if X then goto $1 else goto $2
-$1:
-    x' = x
-    goto 3
-$2:
-    y' = y
-    goto 3
-$3:
-    z = phi(x':$1, y':$2)
-    print z
-    q = x
-```
-
-Then we build interference graph and then compute phi congruence classes as decribed in
-[Translating Out of Static Single Assignment Form](http://www.tjhsst.edu/~rlatimer/papers/sreedharTranslatingOutOfStaticSingleAssignmentForm.pdf)
-by Vugranam C. Sreedhar et al.
-In the example above we have the following congruence classes:
-X = {x}, Y = {y}, Z = {z, x', y'}, Q = {q}.
-
-Now we can do greedy graph coloring with one little exception:
-nodes belonging to one phi congruence class must be of the same color.
-
-Before coloring we can eliminate copies that we made at the first step.
-Removing a copy we must merge its node with the original node.
-A resulting node inherits all edges of both merged nodes.
-Also congruence classes of both nodes must be merged.
-After such removal and class joining we should not have two adjacent nodes
-in the same congruence class.
-So removal is possible if it does not violate this condition.
-
-Let apply reduntant copy elimination to our example above.
-We have the following graph:
-
-![Interference graph](https://dl.dropboxusercontent.com/u/29478938/interference-graph.png)
-
-In this graph nodes of the same color belong to the same phi congruence class.
-If we remove *x'* variable, we join *X* (red) and *Z* (yellow) congruence classes.
-Nodes *x* and *y* are both in this new class and they are adjacent.
-Therefore, we can't eliminate *x'* copy.
-
-In contrast, let us remove *y'* variable.
-We merge *Z* (yellow) and *Y* (blue) congruence classes.
-*y* and *x* nodes become adjacent, but they belong to different classes, so removal is possible.
-
-Now we apply coloring and get the following graph.
-
-![Colored graph](https://dl.dropboxusercontent.com/u/29478938/colored-graph.png)
-
-Nodes *x'*, *y* and *z* have the same color as they are in the same phi congruence class.
-Finally, we may rewrite our example the following way:
-
-```
-$0:
-    red = ?
-    yellow = ?
-    if X then goto $1 else goto $2
-$1:
-    yellow = red
-    goto 3
-$2:
-    goto 3
-$3:
-    print yellow
-    red = red      // can be ommited
-```
-
-But for now we don't rename variables, as we need our initial SSA information
-for the following phase.
+JavaScript doesn't have physical registers as a CPU does.
+But we perform register allocation to reduce a number of variables, as SSA usually has a lot of them.
+We actually don't come out of SSA form.
+Instead we allocate registers in the way that
+for all of the phi's arguments and the phi result receiver the same registers are allocated.
+Of course, we sometimes have to introduce copies to make such allocation possible.
 
 
 # Decompiler
