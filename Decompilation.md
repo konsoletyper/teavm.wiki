@@ -41,7 +41,7 @@ function arrayCopy(arr, len) {
     goto $2;
   $2:
     i = 0;
-    /* goto $3; */
+    goto $3;
   $3:
     if (i < copyLen) { goto $4; } else { goto $5; }
   $4:
@@ -92,7 +92,7 @@ function arrayCopy(arr, len) {
   }
 // $2:
   i = 0;
-  goto $3;
+  /* goto $3; */
   label5: while (true) {
 // $3:
     if (i < copyLen) { /* goto $4; */ } else { break label5; /* goto $5; */ }
