@@ -6,6 +6,7 @@ and [GWT](http://www.gwtproject.org/) takes Java sources.
 
 Let's compare TeaVM and Bck2Brwsr.
 
+
 # Performance
 
 We take a benchmark that is initially developed by Bck2Brwsr.
@@ -55,3 +56,16 @@ vm.loadClass('org.teavm.samples.MatrixMultiplication').main__V_3Ljava_lang_Strin
 We run benchmark on laptop with Intel P6200 CPU with 2.13GHz clock frequency.
 
 TeaVM takes **27 milliseconds** for each run, while Bck2Brwsr needs **1479 milliseconds**!
+Note, that TeaVM runs just three time slower that the real Oracle JVM,
+that completes each iteration in **9 milliseconds**.
+
+
+# Generated file size
+
+With full obfuscation enabled Bck2Brwsr produces 2468759 bytes (2.4 MB) of JavaScript code.
+It seems that Bck2Brwsr compiles the whole classpath.
+
+TeaVM uses its dependency checker to figure out which methods are really needed to complete
+execution and that leads to 26257 bytes (26 kB) of generated JavaScript.
+But TeaVM also requires to include additional file `runtime.js`
+that is 18218 bytes (18 kB) in the current revision.
