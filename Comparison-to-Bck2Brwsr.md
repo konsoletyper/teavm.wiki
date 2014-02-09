@@ -14,7 +14,7 @@ This benchmark measures matrix multiplication with [the following code](http://s
 Bck2Brwsr does 10 thousands consecutive multiplications in its most loaded benchmark.
 However, we repeat this test 100 times to give JavaScript engine a change
 to optimize "hot" functions.
-Here is our main class that runs benchmark: (MatrixMultiplication.java)[https://github.com/konsoletyper/teavm/blob/master/teavm-samples/src/main/java/org/teavm/samples/MatrixMultiplication.java]
+Here is our main class that runs benchmark: [MatrixMultiplication.java](https://github.com/konsoletyper/teavm/blob/master/teavm-samples/src/main/java/org/teavm/samples/MatrixMultiplication.java).
 
 We use `teavm-maven-plugin` to build a static JavaScript file.
 To run `main` method we just call `main()` from HTML page.
