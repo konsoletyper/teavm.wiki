@@ -14,6 +14,7 @@ This benchmark measures matrix multiplication with [the following code](http://s
 Bck2Brwsr does 10 thousands consecutive multiplications in its most loaded benchmark.
 However, we repeat this test 100 times to give JavaScript engine a change
 to optimize "hot" functions.
+Here is our main class that runs benchmark: (MatrixMultiplication.java)[https://github.com/konsoletyper/teavm/blob/master/teavm-samples/src/main/java/org/teavm/samples/MatrixMultiplication.java]
 
 We use `teavm-maven-plugin` to build a static JavaScript file.
 To run `main` method we just call `main()` from HTML page.
@@ -54,6 +55,7 @@ vm.loadClass('org.teavm.samples.MatrixMultiplication').main__V_3Ljava_lang_Strin
 ```
 
 We run benchmark on laptop with Intel P6200 CPU with 2.13GHz clock frequency.
+We use Google chrome browser version 32.
 
 TeaVM takes **27 milliseconds** for each run, while Bck2Brwsr needs **1479 milliseconds**!
 Note, that TeaVM runs just three time slower that the real Oracle JVM,
