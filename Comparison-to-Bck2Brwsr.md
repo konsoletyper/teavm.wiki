@@ -55,12 +55,14 @@ vm.loadClass('org.teavm.samples.MatrixMultiplication').main__V_3Ljava_lang_Strin
 ```
 
 We run benchmark on laptop with Intel P6200 CPU with 2.13GHz clock frequency.
-We use Google chrome browser version 32.
 
+With Google Chrome browser version 32 we have the following results.
 TeaVM takes **27 milliseconds** for each run, while Bck2Brwsr needs **1479 milliseconds**!
 Note, that TeaVM runs just three time slower that the real Oracle JVM,
 that completes each iteration in **9 milliseconds**.
 
+With Firefox version 26 TeaVM runs each iteration in **94 ms**,
+while BckBrwsr improves its result and runs best iteration in **805 ms**.
 
 # Generated file size
 
