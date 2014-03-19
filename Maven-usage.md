@@ -4,6 +4,7 @@ This example compiles Java files into `.class` files and then produces
 JavaScript file `target/javascript/classes.js`.
 It also creates `target/javascript/index.html` file to simplify testing.
 
+```xml
 <project>
   ...
   <build>
@@ -37,3 +38,4 @@ It also creates `target/javascript/index.html` file to simplify testing.
   </build>
   ...
 </project>
+```
