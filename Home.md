@@ -1,5 +1,5 @@
 * Building JavaScript
-  * [With Maven](Build-JavaScript-with-Maven-and-TeaVM)
+  * [With Maven](Building-JavaScript-with-Maven-and-TeaVM)
 * Under the hood
   * [Pipeline](https://github.com/konsoletyper/teavm/wiki/Pipeline)
   * [Register allocation](https://github.com/konsoletyper/teavm/wiki/Register-allocation)
