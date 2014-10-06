@@ -25,7 +25,7 @@ Installing TeaVM plugin
 
 Before developing TeaVM applications, you need to install TeaVM plugin for Ecplise.
 In menu choose *Help* -> *Install New Software...*.
-In the *Work with* field paste the following address: `http://teavm.org/eclipse/update-site/0.2.0/` and press *Enter*.
+To the *Work with* field paste the following address: [http://teavm.org/eclipse/update-site/0.2.0/] and press *Enter*.
 Select all plugins from the list and proceed with the installation.
 After you install TeaVM and restart Eclipse, you are ready to create a project.
 
@@ -73,7 +73,7 @@ You should see your project in the *Available* section. Move it to the *Configur
 Select the newly created server in the *Servers* view and push the *Start the server* button on the top-right corner
 of the view. Now your application is running and you can open it in the browser.
 Its location depends on your container's settings and from your project configuration.
-With the proposed settings it must be at the `http://localhost:8080/teavm-firstapp/` URL.
+With the proposed settings it must be at[http://localhost:8080/teavm-firstapp/].
 
 If you see a blank page, you may try to force Eclipse and WTP to pick the generated JavaScript.
 In menu, try *Project* -> *Clean*, then right click on you project in the *Project Explorer* and

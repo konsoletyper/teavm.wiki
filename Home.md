@@ -1,3 +1,5 @@
+* Getting started
+  * [With Eclipse](Eclipse-tutorial)
 * Building JavaScript
   * [With Maven](Building-JavaScript-with-Maven-and-TeaVM)
 * Under the hood
