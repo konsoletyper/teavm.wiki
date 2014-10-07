@@ -5,7 +5,7 @@ Prerequisites
 -------------
 
 If you already have an installed environment for developing Java web applications in Eclipse,
-you better to pass this section.
+you can skip this section.
 
 First, you obviously need Eclipse. TeaVM supports Eclipse versions 4.2, 4.3 and 4.4.
 You are free to choose any version of these, for example, you can download the latest version of
@@ -16,8 +16,8 @@ Second, you need to install a servlet container. For example, you can choose
 [Apache Tomcat 7.0](http://tomcat.apache.org/tomcat-7.0-doc/index.html). Again, just unzip this package.
 You don't need to start-up container, Eclipse will do it for you.
 
-Third, you need [Apache Maven](http://maven.apache.org/download.cgi). Please, follow installation instruction from
-the download page.
+Third, you need [Apache Maven](http://maven.apache.org/). Please, follow installation instruction from
+the [Maven download page](http://maven.apache.org/download.cgi).
 
 
 Installing TeaVM plugin
@@ -176,7 +176,7 @@ public class Client {
             }
         });
     }
-    
+
     private static void sendHello() {
         helloButton.setDisabled(true);
         thinkingPanel.getStyle().setProperty("display", "");
@@ -192,7 +192,7 @@ public class Client {
         xhr.open("GET", "hello");
         xhr.send();
     }
-    
+
     private static void receiveResponse(String response) {
         helloButton.setDisabled(false);
         thinkingPanel.getStyle().setProperty("display", "none");
@@ -204,4 +204,4 @@ public class Client {
 ```
 
 You don't need to restart or republish anything. Just save your modifications and refresh page in the browser.
-If everyting went ok, your server shuould greet you after a short pause.
+If everyting went ok, your server should greet you after a short pause.
