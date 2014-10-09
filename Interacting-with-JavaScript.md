@@ -23,7 +23,7 @@ To create your own wrappers, you should include the following
 
 To use existing wrapper, you may also include the following
 
-```
+```xml
 <dependency>
   <groupId>org.teavm</groupId>
   <artifactId>teavm-dom</artifactId>
@@ -180,7 +180,7 @@ public interface EventListener extends JSObject {
 
 you can do the following:
 
-```
+```java
 final Window window = (Window)JS.getGlobal();
 Element element = window.getDocument().getElementById("my-elem");
 element.addListener("click", new EventListener() {
