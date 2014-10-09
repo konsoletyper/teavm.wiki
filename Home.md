@@ -1,8 +1,9 @@
-* [Getting started with Eclipse](Eclipse-tutorial)
-* Building JavaScript
-  * [With Maven](Building-JavaScript-with-Maven-and-TeaVM)
-* [Debugging](Debugging)
+* Using TeaVM
+  * [Getting started with Eclipse](Eclipse-tutorial)
+  * [Configuring Maven build](Building-JavaScript-with-Maven-and-TeaVM)
+  * [Interacting with JavaScript](Interacting-with-JavaScript)
+  * [Debugging](Debugging)
 * Under the hood
-  * [Pipeline](https://github.com/konsoletyper/teavm/wiki/Pipeline)
-  * [Register allocation](https://github.com/konsoletyper/teavm/wiki/Register-allocation)
-  * [Decompilation](https://github.com/konsoletyper/teavm/wiki/Decompilation)
+  * [Pipeline](Pipeline)
+  * [Register allocation](Register-allocation)
+  * [Decompilation](Decompilation)
