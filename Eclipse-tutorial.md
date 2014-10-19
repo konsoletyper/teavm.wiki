@@ -25,7 +25,7 @@ Installing TeaVM plugin
 
 Before developing TeaVM applications, you need to install TeaVM plugin for Ecplise.
 In menu choose *Help* -> *Install New Software...*.
-To the *Work with* field paste the following address: http://teavm.org/eclipse/update-site/0.2.0/ and press *Enter*.
+To the *Work with* field paste the following address: http://teavm.org/eclipse/update-site/0.2.1/ and press *Enter*.
 Select all plugins from the list and proceed with the installation.
 After you install TeaVM and restart Eclipse, you are ready to create a project.
 
@@ -44,7 +44,7 @@ the following information:
 
 * Archetype Group Id: **org.teavm**
 * Archetype Artifact Id: **teavm-maven-webapp**
-* Archetype Version: **0.2.0**
+* Archetype Version: **0.2.1**
 
 Now the archetype appears in the archetype list, choose it and proceed to the next page.
 

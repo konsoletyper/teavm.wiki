@@ -60,7 +60,7 @@ The pseudocode is obtained by direct translation of each **model** instruction
 into the corresponding JavaScript code.
 Here is our CFG:
 
-![CFG](https://dl.dropboxusercontent.com/u/29478938/teavm/cfg.png)
+![CFG](Decompilation-pictures/cfg.png)
 
 Out algorithm gives the following order: $0, $1, $2, $3, $4, $5.
 That is, in our example we have already properly ordered graph.

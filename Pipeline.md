@@ -1,4 +1,4 @@
-![Pipeline](https://dl.dropboxusercontent.com/u/29478938/TeaVM-pipeline.png)
+![Pipeline](Pipeline/pipeline.png)
 
 # Parser
 

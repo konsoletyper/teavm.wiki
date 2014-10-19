@@ -64,7 +64,7 @@ Variables are in the same phi congruence class if they appear in the same phi in
 In the example above we have the following interference graph,
 where each color means separate phi congruence class:
 
-![Interference graph](https://dl.dropboxusercontent.com/u/29478938/teavm/interference-graph.png)
+![Interference graph](Register-allocation-pictures/interference-graph.png)
 
 Now we can do a [greedy graph coloring](http://en.wikipedia.org/wiki/Graph_coloring)
 with one little exception: nodes belonging to one phi congruence class must be of the same color.
@@ -91,7 +91,7 @@ We merge *yellow* and *blue* congruence classes.
 
 Now we apply coloring and get the following graph.
 
-![Colored graph](https://dl.dropboxusercontent.com/u/29478938/teavm/colored-graph.png)
+![Colored graph](Register-allocation-pictures/variable-graph-coloring.png)
 
 Nodes *x'*, *y* and *z* have the same color as they are in the same phi congruence class.
 Finally, we can rename variables to their colors and just omit all phi functions.

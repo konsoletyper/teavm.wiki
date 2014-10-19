@@ -17,7 +17,7 @@ To create your own wrappers, you should include the following
 <dependency>
   <groupId>org.teavm</groupId>
   <artifactId>teavm-jso</artifactId>
-  <version>0.2.0</version>
+  <version>0.2.1</version>
 </dependency>
 ```
 
@@ -27,7 +27,7 @@ To use existing wrapper, you may also include the following
 <dependency>
   <groupId>org.teavm</groupId>
   <artifactId>teavm-dom</artifactId>
-  <version>0.2.0</version>
+  <version>0.2.1</version>
 </dependency>
 ```
 
