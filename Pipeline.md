@@ -1,4 +1,4 @@
-![Pipeline](Pipeline/pipeline.png)
+![Pipeline](Pipeline-pictures/pipeline.png)
 
 # Parser
 
