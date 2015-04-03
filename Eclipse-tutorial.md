@@ -55,7 +55,7 @@ In the last page choose any group id, artifact id, version and package you like.
 Push the *Finish* button and see your newly created project in the *Project explorer*.
 Wait while Eclipse downloads all required maven artifacts and configures your project.
 
-If everyting went OK, your project should look like this:
+If everything went OK, your project should look like this:
 
 ![The newly created project](eclipse-tutorial-pictures/project-explorer.png)
 
@@ -119,7 +119,7 @@ public class Server extends HttpServlet {
 ```
 
 Restart the server and follow http://localhost:8080/teavm-firstapp/hello in the browser.
-If you saw the greeting message, everyting is ok.
+If you saw the greeting message, everything is ok.
 
 
 Interacting with the server
@@ -204,4 +204,4 @@ public class Client {
 ```
 
 You don't need to restart or republish anything. Just save your modifications and refresh page in the browser.
-If everyting went ok, your server should greet you after a short pause.
+If everything went ok, your server should greet you after a short pause.
