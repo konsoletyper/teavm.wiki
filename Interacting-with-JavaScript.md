@@ -5,7 +5,9 @@ TeaVM was designed as a modular compiler, so core knows nothing about interactio
 You need a TeaVM extension for this purpose.
 Fortunately, TeaVM comes with a bundled-in extension called JSO.
 Also, there is DOM module, that has existing wrappers around popular browser APIs.
-This section shows how to use JSO for wrapping an existing JavaScript objects in Java interfaces.
+This section shows how to use JSO to interact with an existing JavaScript code.
+
+Note, that if you are familiar with GWT, you can find that JSO concepts are quite similar to approach taken by GWT.
 
 
 Maven dependencies
@@ -17,7 +19,7 @@ To create your own wrappers, you should include the following
 <dependency>
   <groupId>org.teavm</groupId>
   <artifactId>teavm-jso</artifactId>
-  <version>0.2.1</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 
@@ -27,36 +29,59 @@ To use existing wrapper, you may also include the following
 <dependency>
   <groupId>org.teavm</groupId>
   <artifactId>teavm-dom</artifactId>
-  <version>0.2.1</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 
 
-Accessing global object
------------------------
+Running JavaScript code from Java
+---------------------------------
 
-To access the global object, you need to call the
-[JS.getGlobal()](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JS.html#getGlobal%28%29) method.
-The returned value is [JSObject](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JSObject.html),
-which has not much use.
-Since in the browser global object is the `window` object, you may do the following:
+To execute JavaScript code, you should declare native method and mark it with `@JSBody` annotation.
+`@JSBody` has two parameters.
+First, `params`, specifies which names in JavaScript correspond to parameters in Java, by position.
+The number of items of `params` array must be equal to the number of parameters of the method.
+Second, `script`, is JavaScript code.
+Currently, TeaVM does not validate the contents of `script`, so please be careful, since mistake here
+can make the whole generated script unparseable.
+
+Example:
 
 ```java
-Window window = (Window)JS.getGlobal();
+@JSBody(params = { "message" }, script = "console.log(message)")
+public static native void log(String message);
 ```
 
-Where [Window](http://teavm.org/javadoc/dom/0.2.0/org/teavm/dom/browser/Window.html) is a part of the DOM library.
+`@JSBody` method is restricted to take and return only values of the following types, called transferable types:
+
+* primitives, except for `long`;
+* strings;
+* overlay types (see below);
+* array of transferable types.
+
+Examples are: `int`, `boolean`, `short[][]`, `org.teavm.dom.html.HTMLElement[]`.
+The following types are invalid: `java.lang.Object`, `java.lang.Short[]`, `java.util.Date`, `java.util.List`.
 
 
-Creating your own wrappers
---------------------------
+Overlay types
+-------------
 
-JavaScript object wrapper is simply an interface that inherits, directly or indirectly,
-the [JSObject](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JSObject.html) marker interface.
-You obtain a reference to a JavaScript object some way (for example, by calling JS.getGlobal() or 
-as a return value of existing JavaScript wrappers) and then cast you to your wrapper interface.
+Often you are not satisfied exchanging primitives with JavaScript.
+JSO comes with concept of *overlay types*, similar to overlay types in GWT.
+Overlay types allow to talk with JavaScript in terms of objects.
+However, as JSO it built upon Java, overlay objects are almost regular Java objects,
+so you get all advantages of static type system, IDE support, javadoc, etc.
 
-By default each method of a wrapper is mapped to a corresponding method of JavaScript, i.e. when you
+An overlay type is an abstract class or an interface that meets the following conditions:
+
+* It must extend or implement `JSObject` interface, directly or indirectly.
+* It must not have member fields.
+* All of its methods are either abstract or static or final; no member methods with implementation are allowed.
+* Final member methods must not implement or override parent method.
+* In case of abstract class, it should extend either another overlay abstract class or `java.lang.Object`.
+* Abstract class should not declare constructor.
+
+By default each abstract method of an overlay class is mapped to a corresponding method of JavaScript, i.e. when you
 call a Java method, the JavaScript method of the same name is actually called.
 Parameters are converted before invocation to JavaScript and return value is converted back to Java.
 
@@ -69,6 +94,31 @@ public interface Node extends JSObject {
     Node cloneNode(boolean deep);
 
     //...
+}
+```
+
+
+Accessing global object
+-----------------------
+
+To access the global object, you should call the
+[JS.getGlobal()](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JS.html#getGlobal%28%29) method.
+The returned value is [JSObject](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JSObject.html),
+which has not much use.
+Since in the browser global object is the `window` object, you may do the following:
+
+```java
+Window window = (Window)JS.getGlobal();
+```
+
+Where [Window](http://teavm.org/javadoc/dom/0.2.0/org/teavm/dom/browser/Window.html) is a part of the DOM library.
+
+You can assume that this method has the following implementation:
+
+```java
+public final class JS {
+    @JSBody(params = {}, script = "return window;")
+    public static native JSObject getGlobal();
 }
 ```
 
@@ -94,6 +144,45 @@ public interface HTMLElement extends Element {
     void setTitle(String title);
 
     //...
+}
+```
+
+
+Final methods
+-------------
+
+You can embed your custom logic to existing JavaScript object by declaring `final` methods in overlay objects
+declared via abstract classes.
+These methods, however, have additional restriction: they should not override methods of a parent class or interface.
+*Please, note that the current version of TeaVM does not validate this, so you violate this restriction on your
+risk*. Future versions of TeaVM will check this rule properly.
+
+Example:
+
+```java
+public abstract class HTMLElement implements JSObject {
+    @JSProperty
+    public abstract CSSStyleDeclaration getStyle();
+
+    public final void hide() {
+        getStyle().setProperty("display", "none");
+    }
+
+    public final void show() {
+        getStyle().removeProperty("display");
+    }
+}
+```
+
+Also, you can declare `final native` methods. Rewrite our example this way:
+
+```java
+public abstract class HTMLElement implements JSObject {
+    @JSBody(params = {}, script = "this.style.display = 'none';")
+    public final native void hide();
+
+    @JSBody(params = {}, script = "this.style.display = '';")
+    public final native void show();
 }
 ```
 
