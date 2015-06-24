@@ -62,6 +62,9 @@ public static native void log(String message);
 Examples are: `int`, `boolean`, `short[][]`, `org.teavm.dom.html.HTMLElement[]`.
 The following types are invalid: `java.lang.Object`, `java.lang.Short[]`, `java.util.Date`, `java.util.List`.
 
+There no way to call Java methods directly from `@JSBody`, but you can pass overlay objects from Java to JavaScript,
+so that JavaScript code invokes your Java code indirectly. See below.
+
 
 Overlay types
 -------------
@@ -102,8 +105,8 @@ Accessing global object
 -----------------------
 
 To access the global object, you should call the
-[JS.getGlobal()](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JS.html#getGlobal%28%29) method.
-The returned value is [JSObject](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JSObject.html),
+[JS.getGlobal()](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JS.html#getGlobal%28%29) method.
+The returned value is [JSObject](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JSObject.html),
 which has not much use.
 Since in the browser global object is the `window` object, you may do the following:
 
@@ -111,7 +114,7 @@ Since in the browser global object is the `window` object, you may do the follow
 Window window = (Window)JS.getGlobal();
 ```
 
-Where [Window](http://teavm.org/javadoc/dom/0.2.0/org/teavm/dom/browser/Window.html) is a part of the DOM library.
+Where [Window](http://teavm.org/javadoc/dom/0.3.x/org/teavm/dom/browser/Window.html) is a part of the DOM library.
 
 You can assume that this method has the following implementation:
 
@@ -129,7 +132,7 @@ Wrapping properties
 To access JavaScript properties from Java, you should declare getter and setter methods, both optional.
 Getters and setters must satisfy Java Beans naming conventions.
 You also must annotate getters and setters with the
-[@JSProperty](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JSProperty.html) annotation.
+[@JSProperty](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JSProperty.html) annotation.
 By default, these methods will access the JavaScript property with the corresponding name, but
 you can define another property name in *@JSProperty*.
 
@@ -187,11 +190,33 @@ public abstract class HTMLElement implements JSObject {
 ```
 
 
+Static methods
+--------------
+
+Overlay classes can declare static methods, either with Java or JavaScript implementation.
+Example:
+
+```java
+public abstract class JSArray<T extends JSObject> implements JSObject {
+    @JSBody(params = { "size" }, script = "return new Array(size);")
+    public static <S extends JSObject> native JSArray<S> create(int size);
+
+    public static <S extends JSObject> JSArray<S> create(Collection<S> elements) {
+        JSArray<S> array = create(elements.size());
+        for (int i = 0; i < elements.size(); ++i) {
+            array.set(i, elements.get(i));
+        }
+        return array;
+    }
+}
+```
+
+
 Wrapping constructors
 ---------------------
 
-To call a JavaScript constructor, you should annotate your method with the
-[@JSConstructor](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JSConstructor.html) annotation.
+To call a JavaScript constructor, you should mark your method with the
+[@JSConstructor](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JSConstructor.html) annotation.
 With this annotation, TeaVM will invoke
 
 ```javascript
@@ -228,7 +253,7 @@ Indexer methods are either get indexers or set indexers.
 You are free to name your indexers as your want.
 
 To tell TeaVM that method is either get or set indexer, you should annotate it with
-[@JSIndexer](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JSIndexer.html).
+[@JSIndexer](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JSIndexer.html).
 
 For example,
 
@@ -287,7 +312,7 @@ Passing Java objects as JavaScript functions
 Often, JavaScript APIs expect you to pass a callback function.
 This case is similar to passing as JavaScript objects, however you need to tell TeaVM to pass your
 Java classes as JavaScript functions.
-To do this, simply add the [@JSFunctor](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JSFunctor.html) annotation.
+To do this, simply add the [@JSFunctor](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JSFunctor.html) annotation.
 Functor interfaces must contain exactly one method.
 
 For example,
@@ -312,7 +337,7 @@ JavaScript wrapper methods are limited to take and return the following *support
 * `boolean`, `byte`, `short`, `int`, `float`, `double` which correspond to JavaScript numeric values.
 * `java.lang.String` which corresponds to JavaScript `String` object.
 * `T[]`, where T is a *supported* type, which corresponds to JavaScript array.
-* interface or class that implements [JSObject](http://teavm.org/javadoc/jso/0.2.0/org/teavm/jso/JSObject.html).
+* interface or class that implements [JSObject](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JSObject.html).
 
 Notice that TeaVM won't check types before passing, so you need to design your wrappers carefully,
 so that no type violations occur in runtime.
@@ -324,6 +349,6 @@ Dynamic type casting
 
 TeaVM does not support `instanceof` operator with `JSObject`.
 Please, use another mechanisms to determine actual type of your JavaScript wrappers.
-For example, to get actual type of [Node](http://teavm.org/javadoc/dom/0.2.0/org/teavm/dom/core/Node.html),
-use [getNodeType()](http://teavm.org/javadoc/dom/0.2.0/org/teavm/dom/core/Node.html#getNodeType%28%29) method
+For example, to get actual type of [Node](http://teavm.org/javadoc/dom/0.3.x/org/teavm/dom/core/Node.html),
+use [getNodeType()](http://teavm.org/javadoc/dom/0.3.x/org/teavm/dom/core/Node.html#getNodeType%28%29) method
 instead of `instanceof`.
