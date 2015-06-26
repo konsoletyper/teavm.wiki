@@ -37,7 +37,7 @@ To use existing wrapper, you may also include the following
 Running JavaScript code from Java
 ---------------------------------
 
-To execute JavaScript code, you should declare native method and mark it with `@JSBody` annotation.
+To execute JavaScript code, you should declare native method and mark it with [@JSBody](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JSBody.html) annotation.
 `@JSBody` has two parameters.
 First, `params`, specifies which names in JavaScript correspond to parameters in Java, by position.
 The number of items of `params` array must be equal to the number of parameters of the method.
@@ -77,7 +77,7 @@ so you get all advantages of static type system, IDE support, javadoc, etc.
 
 An overlay type is an abstract class or an interface that meets the following conditions:
 
-* It must extend or implement `JSObject` interface, directly or indirectly.
+* It must extend or implement [JSObject](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JSObject.html) interface, directly or indirectly.
 * It must not have member fields.
 * All of its methods are either abstract or static or final; no member methods with implementation are allowed.
 * Final member methods must not implement or override parent method.

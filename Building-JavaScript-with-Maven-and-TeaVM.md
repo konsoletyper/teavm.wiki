@@ -15,7 +15,7 @@ Here is an example of how to use it:
           <dependency>
             <groupId>org.teavm</groupId>
             <artifactId>teavm-classlib</artifactId>
-            <version>0.2.1</version>
+            <version>0.3.0</version>
           </dependency>
         </dependencies>
         <executions>
@@ -89,7 +89,7 @@ Here is the list of properties supported by the goal:
 
   * **className** &ndash; a fully qualified name of class;
   * **alias** &ndash; a name that will be given to the class in JavaScript;
-  
+
   Note, that the specified classes will be used as dependency roots by the dependency analyzer,
   so you can rely on the presence of these classes in the generated JavaScript. For example:
   ```xml
