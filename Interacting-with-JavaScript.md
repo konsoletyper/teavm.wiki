@@ -1,5 +1,5 @@
 TeaVM runs in browser and can't be isolated from browser's environment.
-Moreover, is you use TeaVM, you probably use it to alter an HTML page or draw something in Canvas element.
+Moreover, if you use TeaVM, you probably use it to alter an HTML page or draw something in Canvas element.
 Of course, TeaVM can interact with built-in JavaScript APIs as well as with existing JavaScript libraries.
 TeaVM was designed as a modular compiler, so core knows nothing about interaction with JavaScript.
 You need a TeaVM extension for this purpose.
