@@ -323,7 +323,7 @@ public interface Window extends JSGlobal {
 }
 
 @JSFunctor
-public interface TimerHandler {
+public interface TimerHandler extends JSObject {
     void onTimer();
 }
 ```
