@@ -21,7 +21,7 @@ Here is an example of how to use it:
         <executions>
           <execution>
             <goals>
-              <goal>build-javascript</goal>
+              <goal>compile</goal>
             </goals>
             <phase>process-classes</phase>
             <configuration>
