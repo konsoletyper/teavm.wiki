@@ -25,7 +25,7 @@ See the following snippet:
       <plugin>
         <groupId>org.teavm</groupId>
         <artifactId>teavm-maven-plugin</artifactId>
-        <version>0.3.0</version>
+        <version>0.4.0</version>
         <executions>
           <execution>
             ...
@@ -65,7 +65,7 @@ Simply set the `debugInformationGenerated` property to `true`, as in the followi
       <plugin>
         <groupId>org.teavm</groupId>
         <artifactId>teavm-maven-plugin</artifactId>
-        <version>0.3.0</version>
+        <version>0.4.0</version>
         <executions>
           <execution>
             ...
@@ -91,7 +91,7 @@ For now only backend for remote Google Chrome available.
 This backend simply exposes Google Chrome remote debug protocol over WebSocket.
 
 To debug TeaVM application in Eclipse and Google Chrome, you should first install
-TeaVM plugin for Eclipse from [the update site](http://teavm.org/eclipse/update-site/0.3.x).
+TeaVM plugin for Eclipse from [the update site](http://teavm.org/eclipse/update-site/0.4.x).
 Also you need to install
 [TeaVM debug agent](https://chrome.google.com/webstore/detail/teavm-debugger-agent/jmfipnkacgdmdhapfciejmfgfhfonfgl)
 for Google Chrome.
