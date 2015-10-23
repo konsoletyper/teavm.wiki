@@ -9,13 +9,13 @@ Here is an example of how to use it:
       <plugin>
         <groupId>org.teavm</groupId>
         <artifactId>teavm-maven-plugin</artifactId>
-        <version>0.2.1</version>
+        <version>0.4.0</version>
         <dependencies>
           <!-- This dependency is required by TeaVM to emulate subset of Java class library -->
           <dependency>
             <groupId>org.teavm</groupId>
             <artifactId>teavm-classlib</artifactId>
-            <version>0.3.0</version>
+            <version>0.4.0</version>
           </dependency>
         </dependencies>
         <executions>
