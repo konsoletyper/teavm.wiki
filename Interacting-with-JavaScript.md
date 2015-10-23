@@ -338,6 +338,6 @@ Dynamic type casting
 
 TeaVM does not support `instanceof` operator with `JSObject`.
 Please, use another mechanisms to determine actual type of your JavaScript wrappers.
-For example, to get actual type of [Node](http://teavm.org/javadoc/0.4.x/jso/apis/org/teavm/jso/dom/core/Node.html),
-use [getNodeType()](http://teavm.org/javadoc/0.4.x/jso/apis/org/teavm/jso/dom/core/Node.html#getNodeType%28%29) method
+For example, to get actual type of [Node](http://teavm.org/javadoc/0.4.x/jso/apis/org/teavm/jso/dom/xml/Node.html),
+use [getNodeType()](http://teavm.org/javadoc/0.4.x/jso/apis/org/teavm/jso/dom/xml/Node.html#getNodeType%28%29) method
 instead of `instanceof`.
