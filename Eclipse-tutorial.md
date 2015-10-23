@@ -25,7 +25,7 @@ Installing TeaVM plugin
 
 Before developing TeaVM applications, you need to install TeaVM plugin for Ecplise.
 In menu choose *Help* -> *Install New Software...*.
-To the *Work with* field paste the following address: http://teavm.org/eclipse/update-site/0.3.x/ and press *Enter*.
+To the *Work with* field paste the following address: http://teavm.org/eclipse/update-site/0.4.x/ and press *Enter*.
 Select all plugins from the list and proceed with the installation.
 After you install TeaVM and restart Eclipse, you are ready to create a project.
 
@@ -44,7 +44,7 @@ the following information:
 
 * Archetype Group Id: **org.teavm**
 * Archetype Artifact Id: **teavm-maven-webapp**
-* Archetype Version: **0.3.0**
+* Archetype Version: **0.4.0**
 
 Now the archetype appears in the archetype list, choose it and proceed to the next page.
 
@@ -151,54 +151,43 @@ Second, add some TeaVM logic in the `Client` class:
 ```java
 package com.mydomain.teavmfirstapp;
 
-import org.teavm.dom.ajax.ReadyStateChangeHandler;
-import org.teavm.dom.ajax.XMLHttpRequest;
-import org.teavm.dom.browser.Window;
-import org.teavm.dom.events.Event;
-import org.teavm.dom.events.EventListener;
-import org.teavm.dom.html.HTMLButtonElement;
-import org.teavm.dom.html.HTMLDocument;
-import org.teavm.dom.html.HTMLElement;
-import org.teavm.jso.JS;
+import org.teavm.jso.ajax.ReadyStateChangeHandler;
+import org.teavm.jso.ajax.XMLHttpRequest;
+import org.teavm.jso.browser.Window;
+import org.teavm.jso.dom.events.Event;
+import org.teavm.jso.dom.events.EventListener;
+import org.teavm.jso.dom.html.HTMLButtonElement;
+import org.teavm.jso.dom.html.HTMLDocument;
+import org.teavm.jso.dom.html.HTMLElement;
 
 public class Client {
-    private static Window window = (Window)JS.getGlobal();
-    private static HTMLDocument document = window.getDocument();
-    private static HTMLButtonElement helloButton = (HTMLButtonElement)document.getElementById("hello-button");
-    private static HTMLElement helloPanel = document.getElementById("hello-panel");
+private static HTMLDocument document = HTMLDocument.current();
+    private static HTMLButtonElement helloButton = document.getElementById("hello-button").cast();
+    private static HTMLElement responsePanel = document.getElementById("response-panel");
     private static HTMLElement thinkingPanel = document.getElementById("thinking-panel");
 
-    public static void main(String[] args) {
-        helloButton.addEventListener("click", new EventListener() {
-            @Override
-            public void handleEvent(Event event) {
-                sendHello();
-            }
-        });
+    private Client() {
     }
 
-    private static void sendHello() {
+    public static void main(String[] args) {
+        helloButton.listenClick(evt -> sayHello());
+    }
+
+    private static void sayHello() {
         helloButton.setDisabled(true);
         thinkingPanel.getStyle().setProperty("display", "");
-        final XMLHttpRequest xhr = window.createXMLHttpRequest();
-        xhr.setOnReadyStateChange(new ReadyStateChangeHandler() {
-            @Override
-            public void stateChanged() {
-                if (xhr.getReadyState() == XMLHttpRequest.DONE) {
-                    receiveResponse(xhr.getResponseText());
-                }
-            }
-        });
+        XMLHttpRequest xhr = XMLHttpRequest.create();
+        xhr.onComplete(() -> receiveResponse(xhr.getResponseText()));
         xhr.open("GET", "hello");
         xhr.send();
     }
 
-    private static void receiveResponse(String response) {
+    private static void receiveResponse(String text) {
+        HTMLElement responseElem = document.createElement("div");
+        responseElem.appendChild(document.createTextNode(text));
+        responsePanel.appendChild(responseElem);
         helloButton.setDisabled(false);
         thinkingPanel.getStyle().setProperty("display", "none");
-        HTMLElement elem = document.createElement("div");
-        elem.appendChild(document.createTextNode(response));
-        helloPanel.appendChild(elem);
     }
 }
 ```
