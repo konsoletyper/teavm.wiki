@@ -161,7 +161,7 @@ import org.teavm.jso.dom.html.HTMLDocument;
 import org.teavm.jso.dom.html.HTMLElement;
 
 public class Client {
-private static HTMLDocument document = HTMLDocument.current();
+    private static HTMLDocument document = HTMLDocument.current();
     private static HTMLButtonElement helloButton = document.getElementById("hello-button").cast();
     private static HTMLElement responsePanel = document.getElementById("response-panel");
     private static HTMLElement thinkingPanel = document.getElementById("thinking-panel");
@@ -177,17 +177,13 @@ private static HTMLDocument document = HTMLDocument.current();
         helloButton.setDisabled(true);
         thinkingPanel.getStyle().setProperty("display", "");
         XMLHttpRequest xhr = XMLHttpRequest.create();
-        xhr.onComplete(() -> receiveResponse(xhr.getResponseText()));
+        xhr.onComplete(() -> {
+            responsePanel.appendChild(document.createElement("div").withText(xhr.getResponseText()));
+            helloButton.setDisabled(false);
+            thinkingPanel.getStyle().setProperty("display", "none");
+        });
         xhr.open("GET", "hello");
         xhr.send();
-    }
-
-    private static void receiveResponse(String text) {
-        HTMLElement responseElem = document.createElement("div");
-        responseElem.appendChild(document.createTextNode(text));
-        responsePanel.appendChild(responseElem);
-        helloButton.setDisabled(false);
-        thinkingPanel.getStyle().setProperty("display", "none");
     }
 }
 ```
