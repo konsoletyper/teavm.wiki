@@ -19,7 +19,7 @@ To create your own wrappers, you should include the following
 <dependency>
   <groupId>org.teavm</groupId>
   <artifactId>teavm-jso</artifactId>
-  <version>0.3.0</version>
+  <version>0.4.0</version>
 </dependency>
 ```
 
@@ -28,8 +28,8 @@ To use existing wrapper, you may also include the following
 ```xml
 <dependency>
   <groupId>org.teavm</groupId>
-  <artifactId>teavm-dom</artifactId>
-  <version>0.3.0</version>
+  <artifactId>teavm-jso-apis</artifactId>
+  <version>0.4.0</version>
 </dependency>
 ```
 
@@ -42,8 +42,6 @@ To execute JavaScript code, you should declare native method and mark it with [@
 First, `params`, specifies which names in JavaScript correspond to parameters in Java, by position.
 The number of items of `params` array must be equal to the number of parameters of the method.
 Second, `script`, is JavaScript code.
-Currently, TeaVM does not validate the contents of `script`, so please be careful, since mistake here
-can make the whole generated script unparseable.
 
 Example:
 
@@ -62,8 +60,32 @@ public static native void log(String message);
 Examples are: `int`, `boolean`, `short[][]`, `org.teavm.dom.html.HTMLElement[]`.
 The following types are invalid: `java.lang.Object`, `java.lang.Short[]`, `java.util.Date`, `java.util.List`.
 
-There no way to call Java methods directly from `@JSBody`, but you can pass overlay objects from Java to JavaScript,
-so that JavaScript code invokes your Java code indirectly. See below.
+
+Calling Java from JavaScript
+----------------------------
+
+There are two ways to call Java code from JavaScript.
+The preferred way is to use overlay types and functors to pass Java callbacks to JavaScript.
+Read about overlay types below.
+Another way is to call Java method directly from `@JSBody` script.
+To call Java method from JavaScript, use the following syntax:
+
+```javascript
+return javaMethods.get('method-reference').invoke(parameters);
+```
+
+where `method-reference` consists of fully qualified class name followed by method descriptor as described in [JVM Specification](https://docs.oracle.com/javase/specs/jvms/se7/html/jvms-4.html#jvms-4.3.3). Parameters should be specified like parameters of function invocation.
+If you call member method, the first parameter corresponds to invocation target.
+See example below:
+
+```java
+@JSBody(parameters = { "str", "count" }, script = ""
+        + "return javaMethods.get('java.lang.String.substring(II)Ljava/lang/String;')"
+                + ".invoke(str, 0, count);")
+public static native void left(String str, int count);
+```
+
+Note that you can't pass non-constant string to `javaMethods.get` method.
 
 
 Overlay types
@@ -101,31 +123,6 @@ public interface Node extends JSObject {
 ```
 
 
-Accessing global object
------------------------
-
-To access the global object, you should call the
-[JS.getGlobal()](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JS.html#getGlobal%28%29) method.
-The returned value is [JSObject](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JSObject.html),
-which has not much use.
-Since in the browser global object is the `window` object, you may do the following:
-
-```java
-Window window = (Window)JS.getGlobal();
-```
-
-Where [Window](http://teavm.org/javadoc/dom/0.3.x/org/teavm/dom/browser/Window.html) is a part of the DOM library.
-
-You can assume that this method has the following implementation:
-
-```java
-public final class JS {
-    @JSBody(params = {}, script = "return window;")
-    public static native JSObject getGlobal();
-}
-```
-
-
 Wrapping properties
 -------------------
 
@@ -151,11 +148,11 @@ public interface HTMLElement extends Element {
 ```
 
 
-Final methods
--------------
+Non-abstract methods
+--------------------
 
-You can embed your custom logic to existing JavaScript object by declaring `final` methods in overlay objects
-declared via abstract classes.
+You can embed your custom logic to existing JavaScript object by declaring methods in overlay objects
+declared via abstract classes or via Java 8 default methods.
 These methods, however, have additional restriction: they should not override methods of a parent class or interface.
 *Please, note that the current version of TeaVM does not validate this, so you violate this restriction on your
 risk*. Future versions of TeaVM will check this rule properly.
@@ -167,25 +164,42 @@ public abstract class HTMLElement implements JSObject {
     @JSProperty
     public abstract CSSStyleDeclaration getStyle();
 
-    public final void hide() {
+    public void hide() {
         getStyle().setProperty("display", "none");
     }
 
-    public final void show() {
+    public void show() {
         getStyle().removeProperty("display");
     }
 }
 ```
 
-Also, you can declare `final native` methods. Rewrite our example this way:
+Or the same in Java 8:
+
+```java
+public interface HTMLElement extends JSObject {
+    @JSProperty
+    CSSStyleDeclaration getStyle();
+
+    default void hide() {
+        getStyle().setProperty("display", "none");
+    }
+
+    default void show() {
+        getStyle().removeProperty("display");
+    }
+}
+```
+
+Also, you can declare `native` methods in abstract classes. Rewrite our example this way:
 
 ```java
 public abstract class HTMLElement implements JSObject {
     @JSBody(params = {}, script = "this.style.display = 'none';")
-    public final native void hide();
+    public native void hide();
 
     @JSBody(params = {}, script = "this.style.display = '';")
-    public final native void show();
+    public native void show();
 }
 ```
 
@@ -208,35 +222,6 @@ public abstract class JSArray<T extends JSObject> implements JSObject {
         }
         return array;
     }
-}
-```
-
-
-Wrapping constructors
----------------------
-
-To call a JavaScript constructor, you should mark your method with the
-[@JSConstructor](http://teavm.org/javadoc/jso/0.3.x/org/teavm/jso/JSConstructor.html) annotation.
-With this annotation, TeaVM will invoke
-
-```javascript
-new obj.<methodName>()
-```
-
-instead of
-
-```javascript
-obj.<methodName>();
-```
-
-For example,
-
-```java
-public interface Window extends JSObject {
-    @JSConstructor("XMLHttpRequest")
-    XMLHttpRequest createXMLHttpRequest();
-
-    //...
 }
 ```
 
@@ -295,7 +280,7 @@ public interface EventListener extends JSObject {
 you can do the following:
 
 ```java
-final Window window = (Window)JS.getGlobal();
+final Window window = Window.current();
 Element element = window.getDocument().getElementById("my-elem");
 element.addListener("click", new EventListener() {
     @Override
@@ -318,13 +303,17 @@ Functor interfaces must contain exactly one method.
 For example,
 
 ```java
-public interface Window extends JSGlobal {
-    int setTimeout(TimerHandler handler, int delay);
-}
-
 @JSFunctor
 public interface TimerHandler extends JSObject {
     void onTimer();
+}
+
+@JSBody(params = { "handler", "delay" }, script = "setTimeout(handler, delay);")
+static void setTimeout(TimerHandler handler, int delay);
+
+static void doWork() {
+    HTMLDocument doc = HTMLDocument.current();
+    setTimeout(() -> doc.getBody().appendChild(doc.createTextNode("-")), 1000);
 }
 ```
 
