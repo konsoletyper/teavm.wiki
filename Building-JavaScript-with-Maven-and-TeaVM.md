@@ -77,7 +77,7 @@ Here is the list of properties supported by the goal:
   The `NONE` value means that the `runtime.js` file will not be copied at all.
 * **mainPageIncluded** (`true`|`false`) &ndash; whether a simple html file should be copied into the build directory.
 * **transformers** &ndash; an array of fully qualified class names.
-  Each class must implement the [ClassHolderTransformer](../blob/master/teavm-core/src/main/java/org/teavm/model/ClassHolderTransformer.java)
+  Each class must implement the [ClassHolderTransformer](../blob/master/core/src/main/java/org/teavm/model/ClassHolderTransformer.java)
   interface and have a public no-argument constructor. These transformers are used to transform `ClassHolder`s,
   that are SSA-based representation of JVM classes.
   Transformers run right after parsing JVM classes and producing SSA representation.
