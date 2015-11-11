@@ -142,6 +142,7 @@ modify its content:
     <div><button id="hello-button">Hello, server</button></div>
     <div id="hello-panel"></div>
     <div id="thinking-panel" style="display:none"><i>Server is thinking...</i></div>
+    <div id="response-panel"></div>
   </body>
 </html>
 ```
