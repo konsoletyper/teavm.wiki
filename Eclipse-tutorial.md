@@ -44,7 +44,7 @@ the following information:
 
 * Archetype Group Id: **org.teavm**
 * Archetype Artifact Id: **teavm-maven-webapp**
-* Archetype Version: **0.4.0**
+* Archetype Version: **0.4.3**
 
 Now the archetype appears in the archetype list, choose it and proceed to the next page.
 
