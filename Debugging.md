@@ -25,7 +25,7 @@ See the following snippet:
       <plugin>
         <groupId>org.teavm</groupId>
         <artifactId>teavm-maven-plugin</artifactId>
-        <version>0.4.0</version>
+        <version>0.4.3</version>
         <executions>
           <execution>
             ...
@@ -65,7 +65,7 @@ Simply set the `debugInformationGenerated` property to `true`, as in the followi
       <plugin>
         <groupId>org.teavm</groupId>
         <artifactId>teavm-maven-plugin</artifactId>
-        <version>0.4.0</version>
+        <version>0.4.3</version>
         <executions>
           <execution>
             ...
