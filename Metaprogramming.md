@@ -1,5 +1,3 @@
-*This article describes API which is to be released in the near future. It's not available in the current stable release.*
-
 TeaVM was designed to create web applications. One important requirement for web applications is their size.
 Nobody will use a compiler which produces tenths of megabytes of JS. That's why tools like TeaVM and GWT
 perform advanced optimizations to reduce code size. Unfortunately, it's impossible to make these optimizations
