@@ -9,13 +9,13 @@ Here is an example of how to use it:
       <plugin>
         <groupId>org.teavm</groupId>
         <artifactId>teavm-maven-plugin</artifactId>
-        <version>0.4.3</version>
+        <version>0.5.0</version>
         <dependencies>
           <!-- This dependency is required by TeaVM to emulate subset of Java class library -->
           <dependency>
             <groupId>org.teavm</groupId>
             <artifactId>teavm-classlib</artifactId>
-            <version>0.4.3</version>
+            <version>0.5.0</version>
           </dependency>
         </dependencies>
         <executions>
@@ -75,7 +75,6 @@ Here is the list of properties supported by the goal:
   The `MERGED` value means that the entire body of the `runtime.js` file will be copied into the generated
   JavaScript file, specified by the **targetFileName**.
   The `NONE` value means that the `runtime.js` file will not be copied at all.
-* **mainPageIncluded** (`true`|`false`) &ndash; whether a simple html file should be copied into the build directory.
 * **transformers** &ndash; an array of fully qualified class names.
   Each class must implement the [ClassHolderTransformer](../blob/master/core/src/main/java/org/teavm/model/ClassHolderTransformer.java)
   interface and have a public no-argument constructor. These transformers are used to transform `ClassHolder`s,

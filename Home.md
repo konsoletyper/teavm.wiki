@@ -1,5 +1,5 @@
 * Using TeaVM
-  * [Getting started with Eclipse](Eclipse-tutorial)
+  * [Getting started with IDEA](IDEA-tutorial)
   * [Configuring Maven build](Building-JavaScript-with-Maven-and-TeaVM)
   * [Interacting with JavaScript](Interacting-with-JavaScript)
   * [Metaprogramming](Metaprogramming)
