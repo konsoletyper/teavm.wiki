@@ -4,7 +4,7 @@ This tutorial shows you how to create a web application using TeaVM and IDEA.
 Prerequisites
 -------------
 
-First, you obviously need IDEA. TeaVM supports both IDEA Ultimate and Community editions versions 2016.4+.
+First, you obviously need IDEA. TeaVM supports both IDEA Ultimate and Community editions versions 2016.3+.
 
 Second, you need to install a servlet container. For example, you can choose
 [Apache Tomcat 7.0](https://tomcat.apache.org/download-80.cgi). Again, just unzip this package.
