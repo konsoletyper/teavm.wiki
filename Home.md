@@ -4,7 +4,6 @@
   * [Interacting with JavaScript](Interacting-with-JavaScript)
   * [Metaprogramming](Metaprogramming)
   * [Debugging](Debugging)
-  * [JavaScript Runtime API](JavaScript-Runtime-API)
 * Under the hood
   * [Pipeline](Pipeline)
   * [Register allocation](Register-allocation)
